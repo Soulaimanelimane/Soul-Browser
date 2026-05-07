@@ -371,7 +371,7 @@ static NSColor *SB_Border()     { return [NSColor colorWithRed:0.21 green:0.26 b
         initWithFrame:_webContainer.bounds
         configuration:config];
         
-    // <-- THIS FIXES THE CSS AND WEBSITE STYLING BUGS
+  
     wv.customUserAgent = @"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     
     wv.navigationDelegate  = self;
