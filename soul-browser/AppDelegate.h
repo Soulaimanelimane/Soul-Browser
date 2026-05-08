@@ -1,31 +1,29 @@
 // =============================================================================
 //  AppDelegate.h
-//  Soul Browser — main application controller.
+//  Soul Browser — Main Application Coordinator
 //
 //  Responsibilities:
-//    • Build and own the NSWindow, tab bar, toolbar, and web container
-//    • Manage the ordered list of tabs (TabInfo objects)
-//    • Recycle SBTabCell pool for zero-allocation tab-strip refreshes
-//    • Drive the animated orange progress bar via KVO
-//    • Spin-animate the reload button on every page load
-//    • Route navigation requests (Brave Search fallback, URL heuristics)
-//    • Block ads/trackers via WKContentRuleList
-//    • Hand file downloads to SBDownloadManager
+//    • Build and own the NSWindow (main browser chrome)
+//    • Create and manage all browser tabs
+//    • Route user actions (navigation, tab switching, etc.)
+//    • Implement WebKit delegation (navigation, blocking)
+//    • Handle application lifecycle
+//
+//  Should NOT contain:
+//    • UI drawing logic (use separate view classes)
+//    • Download handling (use separate manager)
+//    • Individual button/control layout
 // =============================================================================
 
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 
-@interface AppDelegate : NSObject <
-    NSApplicationDelegate,
-    NSWindowDelegate,
-    WKNavigationDelegate,
-    NSTextFieldDelegate    // URL field focus/blur → border colour animation
->
+@interface AppDelegate : NSObject <NSApplicationDelegate,
+                                   WKNavigationDelegate,
+                                   NSWindowDelegate>
 
-// Exposed for testing or future scripting; not needed by other source files.
+// Public tab management (exposed for testing/scripting)
 - (void)newTab;
-- (void)closeCurrentTab;
 - (void)focusURL;
 
 @end
