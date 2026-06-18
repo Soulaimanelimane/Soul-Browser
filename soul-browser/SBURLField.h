@@ -8,6 +8,11 @@
 //  field is idle (matching Brave), left-aligned while editing.
 // =============================================================================
 
+// #import <Cocoa/Cocoa.h>
+
+// @interface SBURLField : NSTextField
+// @end
+
 #import <Cocoa/Cocoa.h>
 
 @interface SBURLField : NSTextField

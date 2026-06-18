@@ -117,6 +117,94 @@
 //  SBDownloadManager.m
 // =============================================================================
 
+// #import "SBDownloadManager.h"
+
+// @implementation SBDownloadManager {
+//     NSURLSession *_session;
+//     NSMutableDictionary<NSURLSessionTask *, NSURL *> *_taskDestinations;
+// }
+
+// - (instancetype)init {
+//     if ((self = [super init])) {
+//         // Create a download session that reports back to the main UI thread
+//         NSURLSessionConfiguration *config = [NSURLSessionConfiguration defaultSessionConfiguration];
+//         _session = [NSURLSession sessionWithConfiguration:config
+//                                                  delegate:self
+//                                             delegateQueue:[NSOperationQueue mainQueue]];
+//         _taskDestinations = [NSMutableDictionary new];
+//     }
+//     return self;
+// }
+
+// - (void)startDownloadWithURL:(NSURL *)url suggestedFilename:(NSString *)filename {
+//     if (!url) return;
+    
+//     // 1. Show the "Save As" panel
+//     NSSavePanel *panel = [NSSavePanel savePanel];
+//     panel.nameFieldStringValue = filename ?: @"downloaded_file";
+//     panel.message = @"Choose where to save your download:";
+    
+//     NSWindow *keyWin = [NSApp keyWindow];
+//     if (keyWin) {
+//         [panel beginSheetModalForWindow:keyWin completionHandler:^(NSModalResponse result) {
+//             if (result == NSModalResponseOK && panel.URL) {
+//                 [self beginTaskForURL:url destination:panel.URL];
+//             }
+//         }];
+//     } else {
+//         if ([panel runModal] == NSModalResponseOK && panel.URL) {
+//             [self beginTaskForURL:url destination:panel.URL];
+//         }
+//     }
+// }
+
+// - (void)beginTaskForURL:(NSURL *)url destination:(NSURL *)dest {
+//     // 2. Start the actual download in the background
+//     NSURLSessionDownloadTask *task = [_session downloadTaskWithURL:url];
+//     _taskDestinations[task] = dest;
+//     [task resume];
+// }
+
+// // =============================================================================
+// #pragma mark - NSURLSessionDownloadDelegate
+// // =============================================================================
+
+// // 3. Called automatically when the file finishes downloading
+// - (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)downloadTask didFinishDownloadingToURL:(NSURL *)tempLocation {
+    
+//     NSURL *finalDestination = _taskDestinations[downloadTask];
+//     if (finalDestination) {
+//         NSFileManager *fm = [NSFileManager defaultManager];
+        
+//         // Remove any existing file with the same name, then move the new one in
+//         [fm removeItemAtURL:finalDestination error:nil];
+//         [fm moveItemAtURL:tempLocation toURL:finalDestination error:nil];
+        
+//         [_taskDestinations removeObjectForKey:downloadTask];
+        
+//         // 4. Show a macOS Notification when it's done!
+//         NSUserNotification *note = [[NSUserNotification alloc] init];
+//         note.title = @"Download Complete";
+//         note.informativeText = finalDestination.lastPathComponent;
+//         note.soundName = NSUserNotificationDefaultSoundName;
+//         [[NSUserNotificationCenter defaultUserNotificationCenter] deliverNotification:note];
+//     }
+// }
+
+// // Handle errors (like losing internet connection)
+// - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
+//     if (error) {
+//         [_taskDestinations removeObjectForKey:task];
+//         NSAlert *alert = [[NSAlert alloc] init];
+//         alert.messageText = @"Download Failed";
+//         alert.informativeText = error.localizedDescription;
+//         alert.alertStyle = NSAlertStyleWarning;
+//         [alert runModal];
+//     }
+// }
+
+// @end
+
 #import "SBDownloadManager.h"
 
 @implementation SBDownloadManager {
@@ -126,11 +214,8 @@
 
 - (instancetype)init {
     if ((self = [super init])) {
-        // Create a download session that reports back to the main UI thread
         NSURLSessionConfiguration *config = [NSURLSessionConfiguration defaultSessionConfiguration];
-        _session = [NSURLSession sessionWithConfiguration:config
-                                                 delegate:self
-                                            delegateQueue:[NSOperationQueue mainQueue]];
+        _session = [NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:[NSOperationQueue mainQueue]];
         _taskDestinations = [NSMutableDictionary new];
     }
     return self;
@@ -139,7 +224,6 @@
 - (void)startDownloadWithURL:(NSURL *)url suggestedFilename:(NSString *)filename {
     if (!url) return;
     
-    // 1. Show the "Save As" panel
     NSSavePanel *panel = [NSSavePanel savePanel];
     panel.nameFieldStringValue = filename ?: @"downloaded_file";
     panel.message = @"Choose where to save your download:";
@@ -159,30 +243,19 @@
 }
 
 - (void)beginTaskForURL:(NSURL *)url destination:(NSURL *)dest {
-    // 2. Start the actual download in the background
     NSURLSessionDownloadTask *task = [_session downloadTaskWithURL:url];
     _taskDestinations[task] = dest;
     [task resume];
 }
 
-// =============================================================================
-#pragma mark - NSURLSessionDownloadDelegate
-// =============================================================================
-
-// 3. Called automatically when the file finishes downloading
 - (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)downloadTask didFinishDownloadingToURL:(NSURL *)tempLocation {
-    
     NSURL *finalDestination = _taskDestinations[downloadTask];
     if (finalDestination) {
         NSFileManager *fm = [NSFileManager defaultManager];
-        
-        // Remove any existing file with the same name, then move the new one in
         [fm removeItemAtURL:finalDestination error:nil];
         [fm moveItemAtURL:tempLocation toURL:finalDestination error:nil];
-        
         [_taskDestinations removeObjectForKey:downloadTask];
         
-        // 4. Show a macOS Notification when it's done!
         NSUserNotification *note = [[NSUserNotification alloc] init];
         note.title = @"Download Complete";
         note.informativeText = finalDestination.lastPathComponent;
@@ -191,7 +264,6 @@
     }
 }
 
-// Handle errors (like losing internet connection)
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
     if (error) {
         [_taskDestinations removeObjectForKey:task];
@@ -199,6 +271,7 @@
         alert.messageText = @"Download Failed";
         alert.informativeText = error.localizedDescription;
         alert.alertStyle = NSAlertStyleWarning;
+        [alert addButtonWithTitle:@"OK"];
         [alert runModal];
     }
 }

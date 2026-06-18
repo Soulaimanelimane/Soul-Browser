@@ -21,11 +21,17 @@
 //  SBDownloadManager.h
 // =============================================================================
 
+// #import <Cocoa/Cocoa.h>
+
+// @interface SBDownloadManager : NSObject <NSURLSessionDownloadDelegate>
+
+// // Starts a download using the standard macOS networking stack
+// - (void)startDownloadWithURL:(NSURL *)url suggestedFilename:(NSString *)filename;
+
+// @end
+
 #import <Cocoa/Cocoa.h>
 
 @interface SBDownloadManager : NSObject <NSURLSessionDownloadDelegate>
-
-// Starts a download using the standard macOS networking stack
 - (void)startDownloadWithURL:(NSURL *)url suggestedFilename:(NSString *)filename;
-
 @end

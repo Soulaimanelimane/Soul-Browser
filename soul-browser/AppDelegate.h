@@ -15,15 +15,27 @@
 //    • Individual button/control layout
 // =============================================================================
 
+// #import <Cocoa/Cocoa.h>
+// #import <WebKit/WebKit.h>
+
+// @interface AppDelegate : NSObject <NSApplicationDelegate,
+//                                    WKNavigationDelegate,
+//                                    NSWindowDelegate>
+
+// // Public tab management (exposed for testing/scripting)
+// - (void)newTab;
+// - (void)focusURL;
+
+// @end
+
+
+// =============================================================================
+//  AppDelegate.h
+// =============================================================================
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 
-@interface AppDelegate : NSObject <NSApplicationDelegate,
-                                   WKNavigationDelegate,
-                                   NSWindowDelegate>
-
-// Public tab management (exposed for testing/scripting)
+@interface AppDelegate : NSObject <NSApplicationDelegate, WKNavigationDelegate, NSWindowDelegate, NSTextFieldDelegate>
 - (void)newTab;
 - (void)focusURL;
-
 @end
