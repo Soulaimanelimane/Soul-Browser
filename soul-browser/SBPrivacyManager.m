@@ -55,7 +55,8 @@
 
         // Ad Networks & Native Ads
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?adnxs\\.com/"}, @"action": @{@"type": @"block"}},
-        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?criteo\\.(com|net)/"}, @"action": @{@"type": @"block"}},
+        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?criteo\\.com/"}, @"action": @{@"type": @"block"}},
+        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?criteo\\.net/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?taboola\\.com/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?outbrain\\.com/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?pubmatic\\.com/"}, @"action": @{@"type": @"block"}},
@@ -68,11 +69,13 @@
         // Telemetry, Session Replay & Fingerprinting
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?hotjar\\.com/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?mixpanel\\.com/"}, @"action": @{@"type": @"block"}},
-        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?segment\\.(com|io)/"}, @"action": @{@"type": @"block"}},
+        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?segment\\.com/"}, @"action": @{@"type": @"block"}},
+        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?segment\\.io/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?amplitude\\.com/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?scorecardresearch\\.com/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?quantserve\\.com/"}, @"action": @{@"type": @"block"}},
-        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?chartbeat\\.(com|net)/"}, @"action": @{@"type": @"block"}},
+        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?chartbeat\\.com/"}, @"action": @{@"type": @"block"}},
+        @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?chartbeat\\.net/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?clarity\\.ms/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?newrelic\\.com/"}, @"action": @{@"type": @"block"}},
         @{@"trigger": @{@"url-filter": @"^https?://([^/]+\\.)?fullstory\\.com/"}, @"action": @{@"type": @"block"}},
@@ -103,6 +106,9 @@
         completionHandler:^(WKContentRuleList *list, NSError *err) {
             if (list) {
                 self.contentRuleList = list;
+            } else {
+                self.adBlockEnabled = NO;
+                NSLog(@"SoulBlocker compile error: %@", err);
             }
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (completion) completion(list, err);

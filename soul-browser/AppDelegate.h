@@ -9,6 +9,7 @@
 @interface AppDelegate : NSObject <NSApplicationDelegate,
                                    WKNavigationDelegate,
                                    WKUIDelegate,
+                                   WKDownloadDelegate,
                                    NSWindowDelegate,
                                    NSTextFieldDelegate>
 

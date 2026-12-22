@@ -35,6 +35,8 @@ static const CGFloat kAISidebarW = 320.0;
 
     // AI Sidebar
     NSVisualEffectView *_aiSidebar;
+    NSTextField        *_aiHeaderLabel;
+    NSButton           *_aiSettingsBtn, *_aiSumBtn, *_aiKeyBtn;
     NSTextView         *_aiOutputView;
     NSTextField        *_aiInputField;
     BOOL                _aiSidebarVisible;
@@ -139,6 +141,21 @@ static const CGFloat kAISidebarW = 320.0;
     [fileMenu addItemWithTitle:@"Open Location..." action:@selector(focusURL) keyEquivalent:@"l"];
     fileItem.submenu = fileMenu;
     [mainMenu addItem:fileItem];
+
+    // Edit Menu (enables Cmd+C, Cmd+V, Cmd+X, Cmd+A, Cmd+Z)
+    NSMenuItem *editItem = [[NSMenuItem alloc] init];
+    NSMenu *editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
+    [editMenu addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
+    NSMenuItem *redoItem = [[NSMenuItem alloc] initWithTitle:@"Redo" action:@selector(redo:) keyEquivalent:@"Z"];
+    redoItem.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+    [editMenu addItem:redoItem];
+    [editMenu addItem:[NSMenuItem separatorItem]];
+    [editMenu addItemWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
+    [editMenu addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+    [editMenu addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+    [editMenu addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+    editItem.submenu = editMenu;
+    [mainMenu addItem:editItem];
 
     // View / Navigation Menu
     NSMenuItem *viewItem = [[NSMenuItem alloc] init];
@@ -248,36 +265,36 @@ static const CGFloat kAISidebarW = 320.0;
     leftBorder.autoresizingMask = NSViewHeightSizable;
     [_aiSidebar addSubview:leftBorder];
 
-    NSTextField *header = [NSTextField labelWithString:@"✨ Soul AI Assistant"];
-    header.frame = NSMakeRect(14, H - 36, 200, 22);
-    header.font = [NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
-    header.textColor = SB_Text();
-    header.autoresizingMask = NSViewMinYMargin;
-    [_aiSidebar addSubview:header];
+    _aiHeaderLabel = [NSTextField labelWithString:SB_LOC(@"ai_title")];
+    _aiHeaderLabel.frame = NSMakeRect(14, H - 36, 200, 22);
+    _aiHeaderLabel.font = [NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
+    _aiHeaderLabel.textColor = SB_Text();
+    _aiHeaderLabel.autoresizingMask = NSViewMinYMargin;
+    [_aiSidebar addSubview:_aiHeaderLabel];
 
-    NSButton *settingsBtn = [[NSButton alloc] initWithFrame:NSMakeRect(kAISidebarW - 80, H - 38, 68, 24)];
-    settingsBtn.title = @"Settings";
-    settingsBtn.bezelStyle = NSBezelStyleRounded;
-    settingsBtn.target = self;
-    settingsBtn.action = @selector(showAISettings);
-    settingsBtn.autoresizingMask = NSViewMinYMargin;
-    [_aiSidebar addSubview:settingsBtn];
+    _aiSettingsBtn = [[NSButton alloc] initWithFrame:NSMakeRect(kAISidebarW - 80, H - 38, 68, 24)];
+    _aiSettingsBtn.title = SB_LOC(@"settings");
+    _aiSettingsBtn.bezelStyle = NSBezelStyleRounded;
+    _aiSettingsBtn.target = self;
+    _aiSettingsBtn.action = @selector(showAISettings);
+    _aiSettingsBtn.autoresizingMask = NSViewMinYMargin;
+    [_aiSidebar addSubview:_aiSettingsBtn];
 
-    NSButton *sumBtn = [[NSButton alloc] initWithFrame:NSMakeRect(14, H - 72, 140, 26)];
-    sumBtn.title = @"Summarize Page";
-    sumBtn.bezelStyle = NSBezelStyleRounded;
-    sumBtn.target = self;
-    sumBtn.action = @selector(aiSummarizePage);
-    sumBtn.autoresizingMask = NSViewMinYMargin;
-    [_aiSidebar addSubview:sumBtn];
+    _aiSumBtn = [[NSButton alloc] initWithFrame:NSMakeRect(14, H - 72, 140, 26)];
+    _aiSumBtn.title = SB_LOC(@"summarize");
+    _aiSumBtn.bezelStyle = NSBezelStyleRounded;
+    _aiSumBtn.target = self;
+    _aiSumBtn.action = @selector(aiSummarizePage);
+    _aiSumBtn.autoresizingMask = NSViewMinYMargin;
+    [_aiSidebar addSubview:_aiSumBtn];
 
-    NSButton *keyBtn = [[NSButton alloc] initWithFrame:NSMakeRect(162, H - 72, 144, 26)];
-    keyBtn.title = @"Key Takeaways";
-    keyBtn.bezelStyle = NSBezelStyleRounded;
-    keyBtn.target = self;
-    keyBtn.action = @selector(aiKeyTakeaways);
-    keyBtn.autoresizingMask = NSViewMinYMargin;
-    [_aiSidebar addSubview:keyBtn];
+    _aiKeyBtn = [[NSButton alloc] initWithFrame:NSMakeRect(162, H - 72, 144, 26)];
+    _aiKeyBtn.title = SB_LOC(@"takeaways");
+    _aiKeyBtn.bezelStyle = NSBezelStyleRounded;
+    _aiKeyBtn.target = self;
+    _aiKeyBtn.action = @selector(aiKeyTakeaways);
+    _aiKeyBtn.autoresizingMask = NSViewMinYMargin;
+    [_aiSidebar addSubview:_aiKeyBtn];
 
     NSScrollView *scroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(12, 54, kAISidebarW - 24, H - 138)];
     scroll.hasVerticalScroller = YES;
@@ -477,7 +494,9 @@ static const CGFloat kAISidebarW = 320.0;
         targetURL = [NSURL URLWithString:[@"https://" stringByAppendingString:s]];
     } else {
         NSString *base = SB_SearchURLForEngine(_currentEngine);
-        NSString *escaped = [s stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLQueryAllowedCharacterSet]];
+        NSMutableCharacterSet *allowed = [[NSCharacterSet URLQueryAllowedCharacterSet] mutableCopy];
+        [allowed removeCharactersInString:@"&=+?#$"];
+        NSString *escaped = [s stringByAddingPercentEncodingWithAllowedCharacters:allowed];
         targetURL = [NSURL URLWithString:[base stringByAppendingString:escaped ?: @""]];
     }
 
@@ -506,6 +525,10 @@ static const CGFloat kAISidebarW = 320.0;
     _langBtn.title = (loc.currentLanguage == SBLanguageTamazight) ? @"ⵜⵎⵣ" : @"EN";
     _shieldBtn.title = SB_LOC(@"shield");
     _downloadsBtn.toolTip = SB_LOC(@"downloads");
+    _aiHeaderLabel.stringValue = SB_LOC(@"ai_title");
+    _aiSettingsBtn.title = SB_LOC(@"settings");
+    _aiSumBtn.title = SB_LOC(@"summarize");
+    _aiKeyBtn.title = SB_LOC(@"takeaways");
     _aiInputField.placeholderString = SB_LOC(@"ask_ai");
     if (_currentTab >= 0) {
         TabInfo *t = _tabs[_currentTab];
@@ -550,7 +573,9 @@ static const CGFloat kAISidebarW = 320.0;
 - (void)loadNewTabPageForTab:(TabInfo *)tab isPrivate:(BOOL)isPrivate {
     NSString *engineName = SB_SearchNameForEngine(_currentEngine);
     NSString *engineBase = SB_SearchURLForEngine(_currentEngine);
-    NSString *badge = isPrivate ? @"Private Tab • Zero History & Cookies" : @"Ad & Tracker Shield Active • Anti-Leak Protection";
+    NSString *badge = isPrivate ? SB_LOC(@"private_badge") : SB_LOC(@"privacy_badge");
+    NSString *placeholder = SB_LOC(@"search_placeholder");
+    NSString *searchBtnText = SB_LOC(@"search_btn");
 
     NSString *html = [NSString stringWithFormat:
     @"<!DOCTYPE html><html><head><meta charset='utf-8'>"
@@ -568,10 +593,10 @@ static const CGFloat kAISidebarW = 320.0;
     "  <h1>Soul Browser</h1>"
     "  <p class='sub'>%@ &bull; Search: %@</p>"
     "  <div class='bar'>"
-    "    <input id='q' placeholder='Search with %@ or enter URL...' autofocus onkeydown=\"if(event.key==='Enter') { let v=this.value.trim(); if(v) window.location=v.includes('.')&&!v.includes(' ')?'https://'+v:'%@' + encodeURIComponent(v); }\">"
-    "    <button onclick=\"let v=document.getElementById('q').value.trim(); if(v) window.location=v.includes('.')&&!v.includes(' ')?'https://'+v:'%@' + encodeURIComponent(v);\">Search</button>"
+    "    <input id='q' placeholder='%@' autofocus onkeydown=\"if(event.key==='Enter') { let v=this.value.trim(); if(v) window.location=v.includes('.')&&!v.includes(' ')?'https://'+v:'%@' + encodeURIComponent(v); }\">"
+    "    <button onclick=\"let v=document.getElementById('q').value.trim(); if(v) window.location=v.includes('.')&&!v.includes(' ')?'https://'+v:'%@' + encodeURIComponent(v);\">%@</button>"
     "  </div>"
-    "</body></html>", badge, engineName, engineName, engineBase, engineBase];
+    "</body></html>", badge, engineName, placeholder, engineBase, engineBase, searchBtnText];
 
     [tab.webView loadHTMLString:html baseURL:nil];
 }
@@ -682,18 +707,29 @@ static const CGFloat kAISidebarW = 320.0;
 // =============================================================================
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    if (_currentTab < 0 || object != _tabs[_currentTab].webView) return;
+    TabInfo *targetTab = nil;
+    for (TabInfo *t in _tabs) {
+        if (t.webView == object) { targetTab = t; break; }
+    }
+    if (!targetTab) return;
+
+    BOOL isCurrent = (_currentTab >= 0 && _currentTab < _tabs.count && _tabs[_currentTab] == targetTab);
+
+    if (context == kSBTitleContext) {
+        NSString *webTitle = targetTab.webView.title;
+        targetTab.title = webTitle.length ? webTitle : SB_LOC(@"new_tab");
+        [self refreshTabBar];
+        return;
+    }
+
+    if (!isCurrent) return;
 
     if (context == kSBProgressContext) {
-        double p = _tabs[_currentTab].webView.estimatedProgress;
+        double p = targetTab.webView.estimatedProgress;
         _progressBar.frame = NSMakeRect(0, 0, _toolbar.frame.size.width * p, 2);
         _progressBar.alphaValue = (p >= 1.0) ? 0 : 1;
-    } else if (context == kSBTitleContext) {
-        NSString *webTitle = _tabs[_currentTab].webView.title;
-        _tabs[_currentTab].title = webTitle.length ? webTitle : @"New Tab";
-        [self refreshTabBar];
     } else if (context == kSBLoadingContext) {
-        if (_tabs[_currentTab].webView.loading) {
+        if (targetTab.webView.loading) {
             CABasicAnimation *spin = [CABasicAnimation animationWithKeyPath:@"transform.rotation.z"];
             spin.toValue = @(-M_PI * 2.0);
             spin.duration = 1.0;
@@ -707,15 +743,6 @@ static const CGFloat kAISidebarW = 320.0;
 }
 
 - (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
-    NSURL *origURL = navAction.request.URL;
-    if (navAction.targetFrame.isMainFrame && origURL) {
-        NSURL *sanitized = [[SBPrivacyManager sharedManager] sanitizedURLFromURL:origURL];
-        if (sanitized && ![sanitized.absoluteString isEqualToString:origURL.absoluteString]) {
-            decisionHandler(WKNavigationActionPolicyCancel);
-            [webView loadRequest:[NSURLRequest requestWithURL:sanitized]];
-            return;
-        }
-    }
     decisionHandler(WKNavigationActionPolicyAllow);
 }
 
@@ -723,11 +750,27 @@ static const CGFloat kAISidebarW = 320.0;
     if ([navigationResponse canShowMIMEType]) {
         decisionHandler(WKNavigationResponsePolicyAllow);
     } else {
-        NSURL *downloadURL = navigationResponse.response.URL;
-        NSString *filename = navigationResponse.response.suggestedFilename;
-        [_downloadManager startDownloadWithURL:downloadURL suggestedFilename:filename];
-        decisionHandler(WKNavigationResponsePolicyCancel);
+        if (@available(macOS 11.3, *)) {
+            decisionHandler(WKNavigationResponsePolicyDownload);
+        } else {
+            NSURL *downloadURL = navigationResponse.response.URL;
+            NSString *filename = navigationResponse.response.suggestedFilename;
+            [_downloadManager startDownloadWithURL:downloadURL suggestedFilename:filename];
+            decisionHandler(WKNavigationResponsePolicyCancel);
+        }
     }
+}
+
+- (void)webView:(WKWebView *)webView navigationResponse:(WKNavigationResponse *)navigationResponse didBecomeDownload:(WKDownload *)download API_AVAILABLE(macos(11.3)) {
+    download.delegate = self;
+}
+
+- (void)download:(WKDownload *)download decideDestinationUsingResponse:(NSURLResponse *)response suggestedFilename:(NSString *)suggestedFilename completionHandler:(void (^)(NSURL * _Nullable))completionHandler API_AVAILABLE(macos(11.3)) {
+    NSSavePanel *panel = [NSSavePanel savePanel];
+    panel.nameFieldStringValue = suggestedFilename ?: @"download";
+    [panel beginSheetModalForWindow:_window completionHandler:^(NSModalResponse result) {
+        completionHandler(result == NSModalResponseOK ? panel.URL : nil);
+    }];
 }
 
 - (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
@@ -744,7 +787,8 @@ static const CGFloat kAISidebarW = 320.0;
 // =============================================================================
 
 - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures {
-    TabInfo *newTab = [self createTabWithConfiguration:configuration privateMode:NO initialURL:navigationAction.request.URL];
+    // WebKit automatically loads navigationAction.request into the returned WKWebView
+    TabInfo *newTab = [self createTabWithConfiguration:configuration privateMode:NO initialURL:nil];
     return newTab.webView;
 }
 
