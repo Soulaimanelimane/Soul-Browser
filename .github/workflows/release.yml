@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, for example 1.0.0"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the Mac app (Intel and Apple Silicon)
+        run: |
+          APP="dist/Soul Browser.app"
+          mkdir -p "$APP/Contents/MacOS"
+          cd soul-browser
+          clang -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 -fobjc-arc -O2 \
+            -framework Cocoa -framework WebKit -framework QuartzCore \
+            *.m -o "../$APP/Contents/MacOS/SoulBrowser"
+          cd ..
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>SoulBrowser</string>
+            <key>CFBundleIdentifier</key><string>io.github.soulaimanelimane.soulbrowser</string>
+            <key>CFBundleName</key><string>Soul Browser</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$VERSION</string>
+            <key>CFBundleVersion</key><string>$VERSION</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>NSPrincipalClass</key><string>NSApplication</string>
+            <key>NSAppTransportSecurity</key>
+            <dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$APP/Contents/Info.plist"
+          codesign --force --sign - "$APP"
+
+      - name: Check that the app starts
+        run: |
+          open "dist/Soul Browser.app"
+          sleep 20
+          pgrep -x SoulBrowser
+          pkill -x SoulBrowser
+
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ditto -c -k --keepParent "dist/Soul Browser.app" SoulBrowser.zip
+          gh release create "v$VERSION" SoulBrowser.zip \
+            --target "$GITHUB_SHA" \
+            --title "Soul Browser $VERSION" \
+            --notes "Mac app for macOS 11 or newer. Not notarized by Apple."
