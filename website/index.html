@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soul Browser — Fast, Private, AI-Powered</title>
+  <style>
+    :root {
+      --bg: #0f1418;
+      --surface: #182026;
+      --border: #26323d;
+      --text: #e6ebf2;
+      --muted: #8797ab;
+      --accent: #fb7830;
+      --accent-hover: #ff8c4a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .nav-links a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 14px; }
+    .nav-links a:hover { color: var(--text); }
+    .hero {
+      max-width: 900px;
+      margin: 60px auto 40px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(251, 120, 48, 0.14);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: clamp(36px, 5vw, 56px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 18px; }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 auto 36px; }
+    .cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .features {
+      max-width: 1100px;
+      margin: 70px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .install-box {
+      max-width: 760px;
+      margin: 40px auto 80px;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .install-box h2 { font-size: 22px; margin-bottom: 12px; }
+    pre {
+      background: #0b0f12;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #c9d4e0;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    footer { text-align: center; padding: 32px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🦁 Soul Browser</div>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/Soulaimanelimane/Soul-Browser" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="badge">ⵜⴰⵎⴰⵣⵉⵖⵜ &amp; English • Zero-Leak Privacy</div>
+    <h1>The Browser Built for Speed, Privacy &amp; AI.</h1>
+    <p>Soul Browser blocks ads and trackers on every website, strips tracking parameters, prevents data leaks, and includes a built-in privacy-first AI assistant.</p>
+    <div class="cta-group">
+      <a class="btn btn-primary" href="#install">Download for macOS</a>
+      <a class="btn btn-secondary" href="https://github.com/Soulaimanelimane/Soul-Browser" target="_blank">View Source on GitHub</a>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="card">
+      <h3>🛡️ Ad &amp; Tracker Shield</h3>
+      <p>Native WebKit content blocking stops ads, analytics, session-replay scripts, and cryptominers before they load.</p>
+    </div>
+    <div class="card">
+      <h3>🔒 Anti-Leak Security</h3>
+      <p>Automatic HTTPS upgrades, tracking parameter stripping (utm, fbclid, gclid), and Private Tabs with zero history.</p>
+    </div>
+    <div class="card">
+      <h3>✨ Privacy-First Soul AI</h3>
+      <p>Summarize pages, extract key takeaways, or ask questions—page content is never sent unless you click an AI action.</p>
+    </div>
+    <div class="card">
+      <h3>ⵣ Tamazight Support</h3>
+      <p>Switch seamlessly between English and Tamazight (ⵜⴰⵎⴰⵣⵉⵖⵜ) right from the browser toolbar.</p>
+    </div>
+  </section>
+
+  <section id="install" class="install-box">
+    <h2>Install on macOS</h2>
+    <p style="color: var(--muted); font-size: 14px;">Clone the repository and build the native macOS binary with one command:</p>
+    <pre>git clone https://github.com/Soulaimanelimane/Soul-Browser.git
+cd Soul-Browser/soul-browser
+make
+./SoulBrowser</pre>
+  </section>
+
+  <footer>
+    &copy; 2026 Soul Browser. Open-source privacy browser.
+  </footer>
+</body>
+</html>
