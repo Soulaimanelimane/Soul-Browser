@@ -115,6 +115,7 @@ static const CGFloat kAISidebarW = 320.0;
 
     [_window center];
     [_window makeKeyAndOrderFront:nil];
+    [NSApp activateIgnoringOtherApps:YES];
 }
 
 - (void)buildMainMenu {
@@ -743,6 +744,21 @@ static const CGFloat kAISidebarW = 320.0;
 }
 
 - (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    if (navAction.targetFrame.isMainFrame &&
+        navAction.navigationType == WKNavigationTypeLinkActivated &&
+        [navAction.request.HTTPMethod isEqualToString:@"GET"]) {
+        NSURL *origURL = navAction.request.URL;
+        SBPrivacyManager *pm = [SBPrivacyManager sharedManager];
+        BOOL prevUpgrade = pm.httpsUpgradeEnabled;
+        pm.httpsUpgradeEnabled = NO; // Let WebKit handle HTTPS upgrade; only strip tracking params here
+        NSURL *cleaned = [pm sanitizedURLFromURL:origURL];
+        pm.httpsUpgradeEnabled = prevUpgrade;
+        if (cleaned && ![cleaned.absoluteString isEqualToString:origURL.absoluteString]) {
+            decisionHandler(WKNavigationActionPolicyCancel);
+            [webView loadRequest:[NSURLRequest requestWithURL:cleaned]];
+            return;
+        }
+    }
     decisionHandler(WKNavigationActionPolicyAllow);
 }
 
@@ -773,6 +789,13 @@ static const CGFloat kAISidebarW = 320.0;
     }];
 }
 
+- (void)download:(WKDownload *)download didFailWithError:(NSError *)error resumeData:(NSData *)resumeData API_AVAILABLE(macos(11.3)) {
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = @"Download Failed";
+    alert.informativeText = error.localizedDescription ?: @"The download could not be completed.";
+    [alert beginSheetModalForWindow:_window completionHandler:nil];
+}
+
 - (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
     if (error.code == NSURLErrorCancelled) return;
     NSString *errHTML = [NSString stringWithFormat:
@@ -790,6 +813,15 @@ static const CGFloat kAISidebarW = 320.0;
     // WebKit automatically loads navigationAction.request into the returned WKWebView
     TabInfo *newTab = [self createTabWithConfiguration:configuration privateMode:NO initialURL:nil];
     return newTab.webView;
+}
+
+- (void)webViewDidClose:(WKWebView *)webView {
+    for (NSInteger i = 0; i < _tabs.count; i++) {
+        if (_tabs[i].webView == webView) {
+            [self closeTabAtIndex:i];
+            break;
+        }
+    }
 }
 
 - (void)webView:(WKWebView *)webView runJavaScriptAlertPanelWithMessage:(NSString *)message initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(void))completionHandler {
